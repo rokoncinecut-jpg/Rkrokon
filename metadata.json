@@ -1,0 +1,6 @@
+{
+  "name": "Rokon CineCut",
+  "description": "Portfolio of Rokon CineCut — Video Editor, Cinematographer, and Script Writer based in Dhaka, Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

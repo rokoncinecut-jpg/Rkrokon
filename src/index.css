@@ -1,0 +1,256 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  --font-bangla: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+
+  --color-emerald-deep: #064a36;
+  --color-emerald-bar: #043829;
+  --color-emerald-primary: #0d7a5f;
+  --color-emerald-bright: #25d366;
+  --color-mint-soft: #eef8f4;
+  --color-mint-border: #b8e4d4;
+  --color-ink-dark: #0b192c;
+}
+
+@layer base {
+  html {
+    background-color: #ffffff;
+    color: #0b192c;
+    font-family: "Plus Jakarta Sans", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0d7a5f;
+    outline-offset: 2px;
+  }
+}
+
+.font-bangla {
+  font-family: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+}
+
+/* Subtle mint dot pattern matching "What I Do" section */
+.bg-mint-dots {
+  background-color: #fafcfb;
+  background-image: radial-gradient(rgba(13, 122, 95, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Subtle emerald dot pattern for bottom CTA banner */
+.bg-emerald-dots {
+  background-color: #074e39;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Hide scrollbars cleanly inside horizontal category nav */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Smooth range slider inside video lightbox */
+input[type="range"].emerald-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].emerald-scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.3);
+}
+input[type="range"].emerald-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #25d366;
+  border: 2px solid #ffffff;
+}
+
+/* ============================================
+   Smooth, Tasteful Cinema Motion & Bounce
+   ============================================ */
+
+@keyframes soft-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes gentle-img-bounce {
+  0%, 100% {
+    transform: scale(1.045) translate3d(0, -2px, 0);
+  }
+  50% {
+    transform: scale(1.065) translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes halo-breathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.92;
+  }
+  50% {
+    transform: scale(1.035);
+    opacity: 1;
+  }
+}
+
+@keyframes arc-drift {
+  0% {
+    transform: rotate(-20deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+  100% {
+    transform: rotate(-20deg);
+  }
+}
+
+@keyframes panel-slide-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+    opacity: 0.85;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    transform: scale(0.95) translate3d(0, 12px, 0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.hero-float-1 {
+  animation: soft-float 5.2s ease-in-out infinite;
+}
+.hero-float-2 {
+  animation: soft-float 6s ease-in-out 0.8s infinite;
+}
+.hero-float-3 {
+  animation: soft-float 5.6s ease-in-out 1.4s infinite;
+}
+.hero-float-4 {
+  animation: soft-float 6.4s ease-in-out 0.4s infinite;
+}
+
+.hero-float-1:hover,
+.hero-float-2:hover,
+.hero-float-3:hover,
+.hero-float-4:hover {
+  animation-play-state: paused;
+  transform: translate3d(0, -5px, 0) scale(1.04);
+  transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.halo-breathe {
+  animation: halo-breathe 7.5s ease-in-out infinite;
+}
+
+.arc-drift {
+  animation: arc-drift 9s ease-in-out infinite;
+}
+
+/* Soft photo bounce on hover — joyful & subtle */
+.img-hover-bounce {
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+.group:hover .img-hover-bounce,
+.img-hover-bounce:hover {
+  animation: gentle-img-bounce 2.2s ease-in-out infinite;
+}
+
+/* Smooth spring card elevation */
+.card-hover-lift {
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 280ms ease,
+    border-color 240ms ease;
+}
+.card-hover-lift:hover {
+  transform: translate3d(0, -6px, 0);
+  box-shadow: 0 18px 36px rgba(6, 74, 54, 0.12);
+}
+
+/* Subtle play button spring on card hover */
+.play-spring {
+  transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 200ms ease;
+}
+.group:hover .play-spring {
+  transform: scale(1.12);
+}
+
+.panel-slide-in {
+  animation: panel-slide-in 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal-pop {
+  animation: modal-pop 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Scroll reveal helper */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 550ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-float-1,
+  .hero-float-2,
+  .hero-float-3,
+  .hero-float-4,
+  .halo-breathe,
+  .arc-drift,
+  .img-hover-bounce,
+  .panel-slide-in,
+  .modal-pop {
+    animation: none !important;
+  }
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .card-hover-lift:hover,
+  .group:hover .img-hover-bounce {
+    transform: none;
+    animation: none;
+  }
+}

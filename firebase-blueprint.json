@@ -1,0 +1,207 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Global branding, hero copy, portrait URL, contact details, and social links for Rokon CineCut.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "tagline": { "type": "string", "maxLength": 160 },
+        "statusBadge": { "type": "string", "maxLength": 120 },
+        "heroLine1": { "type": "string", "maxLength": 60 },
+        "heroLine2": { "type": "string", "maxLength": 60 },
+        "heroHighlight": { "type": "string", "maxLength": 80 },
+        "heroRoleLine": { "type": "string", "maxLength": 160 },
+        "heroDescription": { "type": "string", "maxLength": 320 },
+        "avatarUrl": { "type": "string", "maxLength": 600 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phoneDisplay": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 24 },
+        "location": { "type": "string", "maxLength": 120 },
+        "socialYoutube": { "type": "string", "maxLength": 400 },
+        "socialLinkedin": { "type": "string", "maxLength": 400 },
+        "socialFacebook": { "type": "string", "maxLength": 400 },
+        "socialPinterest": { "type": "string", "maxLength": 400 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "updatedBy", "updatedAt"]
+    },
+    "SiteMetrics": {
+      "title": "SiteMetrics",
+      "description": "Four floating hero KPI metric cards.",
+      "type": "object",
+      "properties": {
+        "viewsValue": { "type": "string", "maxLength": 20 },
+        "viewsLabel": { "type": "string", "maxLength": 60 },
+        "commercialsValue": { "type": "string", "maxLength": 20 },
+        "commercialsLabel": { "type": "string", "maxLength": 60 },
+        "mediaValue": { "type": "string", "maxLength": 20 },
+        "mediaLabel": { "type": "string", "maxLength": 60 },
+        "docsValue": { "type": "string", "maxLength": 20 },
+        "docsLabel": { "type": "string", "maxLength": 60 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["viewsValue", "commercialsValue", "mediaValue", "docsValue", "updatedBy", "updatedAt"]
+    },
+    "ProcessCard": {
+      "title": "ProcessCard",
+      "description": "Editable 01-04 discipline cards in the What I Do section, including background image.",
+      "type": "object",
+      "properties": {
+        "number": { "type": "string", "minLength": 1, "maxLength": 10 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "quote": { "type": "string", "maxLength": 280 },
+        "bullets": { "type": "array" },
+        "badge": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 60 },
+        "icon": { "type": "string", "enum": ["pen", "scissors", "camera", "palette"] },
+        "bgImage": { "type": "string", "maxLength": 600 },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["number", "title", "quote", "bullets", "badge", "targetId", "icon", "bgImage", "featured", "order", "updatedBy", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Partner organization card displayed in Organizations I've Worked With.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "sublabel": { "type": "string", "maxLength": 100 },
+        "monogram": { "type": "string", "maxLength": 6 },
+        "logoUrl": { "type": "string", "maxLength": 600 },
+        "order": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "sublabel", "monogram", "logoUrl", "order", "updatedBy", "updatedAt"]
+    },
+    "Script": {
+      "title": "Script",
+      "description": "Editable Bangla or English script writing card and scene breakdown.",
+      "type": "object",
+      "properties": {
+        "tag": { "type": "string", "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "duration": { "type": "string", "maxLength": 20 },
+        "client": { "type": "string", "maxLength": 100 },
+        "excerpt": { "type": "string", "maxLength": 400 },
+        "scenes": { "type": "array" },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tag", "title", "duration", "client", "excerpt", "scenes", "featured", "order", "updatedBy", "updatedAt"]
+    },
+    "PortfolioVideo": {
+      "title": "PortfolioVideo",
+      "description": "Commercial, Explainer/SaaS, or Documentary video entry.",
+      "type": "object",
+      "properties": {
+        "section": { "type": "string", "enum": ["commercial", "explainer", "documentary"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "subtitle": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 60 },
+        "ratio": { "type": "string", "enum": ["9:16", "16:9"] },
+        "duration": { "type": "string", "maxLength": 20 },
+        "durationSec": { "type": "number" },
+        "image": { "type": "string", "maxLength": 600 },
+        "imageAlt": { "type": "string", "maxLength": 200 },
+        "videoUrl": { "type": "string", "maxLength": 600 },
+        "badgeText": { "type": "string", "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 600 },
+        "order": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["section", "title", "subtitle", "role", "category", "ratio", "duration", "durationSec", "image", "imageAlt", "videoUrl", "badgeText", "description", "order", "updatedBy", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Cinematography gallery photo or video item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["photo", "video"] },
+        "location": { "type": "string", "maxLength": 100 },
+        "image": { "type": "string", "maxLength": 600 },
+        "imageAlt": { "type": "string", "maxLength": 200 },
+        "note": { "type": "string", "maxLength": 320 },
+        "order": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "type", "location", "image", "imageAlt", "note", "order", "updatedBy", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Editable service card in the 3x2 Services grid.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "desc": { "type": "string", "maxLength": 240 },
+        "icon": { "type": "string", "enum": ["clapper", "sparkles", "film", "smartphone", "scissors", "video"] },
+        "featured": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "desc", "icon", "featured", "order", "updatedBy", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized admin UID entry.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/profile": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Global site profile, hero copy, contact details, and social links."
+    },
+    "/siteConfig/metrics": {
+      "schema": { "$ref": "#/entities/SiteMetrics" },
+      "description": "Four hero floating metric cards."
+    },
+    "/processCards/{cardId}": {
+      "schema": { "$ref": "#/entities/ProcessCard" },
+      "description": "Four editable 01-04 discipline cards with optional background images."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Organizations worked with."
+    },
+    "/scripts/{scriptId}": {
+      "schema": { "$ref": "#/entities/Script" },
+      "description": "Bangla and English scripts."
+    },
+    "/portfolioVideos/{videoId}": {
+      "schema": { "$ref": "#/entities/PortfolioVideo" },
+      "description": "Commercial, Explainer/SaaS, and Documentary video items."
+    },
+    "/galleryItems/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Cinematography photos and BTS video items."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Service cards displayed in the 3x2 grid."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Additional authorized admin users (never self-writable)."
+    }
+  }
+}

@@ -1,0 +1,313 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helper primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'rokoncinecut@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isSafeUrl(val, maxLen) {
+      return val is string && val.size() <= maxLen && (
+        val == '' ||
+        val.matches('^https?://.*') ||
+        val.matches('^/src/assets/.*')
+      );
+    }
+
+    function isValidMeta(data) {
+      return data.updatedBy is string &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+          'name', 'subtitle', 'tagline', 'statusBadge',
+          'heroLine1', 'heroLine2', 'heroHighlight', 'heroRoleLine', 'heroDescription',
+          'avatarUrl', 'email', 'phoneDisplay', 'whatsappNumber', 'location',
+          'socialYoutube', 'socialLinkedin', 'socialFacebook', 'socialPinterest',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'subtitle', 'tagline', 'statusBadge',
+          'heroLine1', 'heroLine2', 'heroHighlight', 'heroRoleLine', 'heroDescription',
+          'avatarUrl', 'email', 'phoneDisplay', 'whatsappNumber', 'location',
+          'socialYoutube', 'socialLinkedin', 'socialFacebook', 'socialPinterest',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.subtitle is string && data.subtitle.size() <= 120 &&
+        data.tagline is string && data.tagline.size() <= 160 &&
+        data.statusBadge is string && data.statusBadge.size() <= 120 &&
+        data.heroLine1 is string && data.heroLine1.size() <= 60 &&
+        data.heroLine2 is string && data.heroLine2.size() <= 60 &&
+        data.heroHighlight is string && data.heroHighlight.size() <= 80 &&
+        data.heroRoleLine is string && data.heroRoleLine.size() <= 160 &&
+        data.heroDescription is string && data.heroDescription.size() <= 320 &&
+        isSafeUrl(data.avatarUrl, 600) &&
+        data.email is string && data.email.size() <= 160 &&
+        data.phoneDisplay is string && data.phoneDisplay.size() <= 40 &&
+        data.whatsappNumber is string && data.whatsappNumber.size() <= 24 &&
+        data.location is string && data.location.size() <= 120 &&
+        isSafeUrl(data.socialYoutube, 400) &&
+        isSafeUrl(data.socialLinkedin, 400) &&
+        isSafeUrl(data.socialFacebook, 400) &&
+        isSafeUrl(data.socialPinterest, 400) &&
+        isValidMeta(data);
+    }
+
+    function isValidSiteMetrics(data) {
+      return data.keys().hasAll([
+          'viewsValue', 'viewsLabel', 'commercialsValue', 'commercialsLabel',
+          'mediaValue', 'mediaLabel', 'docsValue', 'docsLabel',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'viewsValue', 'viewsLabel', 'commercialsValue', 'commercialsLabel',
+          'mediaValue', 'mediaLabel', 'docsValue', 'docsLabel',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.viewsValue is string && data.viewsValue.size() <= 20 &&
+        data.viewsLabel is string && data.viewsLabel.size() <= 60 &&
+        data.commercialsValue is string && data.commercialsValue.size() <= 20 &&
+        data.commercialsLabel is string && data.commercialsLabel.size() <= 60 &&
+        data.mediaValue is string && data.mediaValue.size() <= 20 &&
+        data.mediaLabel is string && data.mediaLabel.size() <= 60 &&
+        data.docsValue is string && data.docsValue.size() <= 20 &&
+        data.docsLabel is string && data.docsLabel.size() <= 60 &&
+        isValidMeta(data);
+    }
+
+    function isValidProcessCard(data) {
+      return data.keys().hasAll([
+          'number', 'title', 'quote', 'bullets', 'badge',
+          'targetId', 'icon', 'bgImage', 'featured', 'order',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'number', 'title', 'quote', 'bullets', 'badge',
+          'targetId', 'icon', 'bgImage', 'featured', 'order',
+          'updatedBy', 'updatedAt'
+        ]) &&
+        data.number is string && data.number.size() >= 1 && data.number.size() <= 10 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.quote is string && data.quote.size() <= 280 &&
+        data.bullets is list && data.bullets.size() <= 6 &&
+        (data.bullets.size() == 0 || (data.bullets[0] is string && data.bullets[0].size() <= 160)) &&
+        data.badge is string && data.badge.size() <= 80 &&
+        data.targetId is string && data.targetId.size() <= 60 &&
+        data.icon in ['pen', 'scissors', 'camera', 'palette'] &&
+        isSafeUrl(data.bgImage, 600) &&
+        data.featured is bool &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        isValidMeta(data);
+    }
+
+    function isValidOrganization(data) {
+      return data.keys().hasAll(['name', 'sublabel', 'monogram', 'logoUrl', 'order', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['name', 'sublabel', 'monogram', 'logoUrl', 'order', 'updatedBy', 'updatedAt']) &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.sublabel is string && data.sublabel.size() <= 100 &&
+        data.monogram is string && data.monogram.size() <= 6 &&
+        isSafeUrl(data.logoUrl, 600) &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        isValidMeta(data);
+    }
+
+    function isValidScript(data) {
+      return data.keys().hasAll(['tag', 'title', 'duration', 'client', 'excerpt', 'scenes', 'featured', 'order', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['tag', 'title', 'duration', 'client', 'excerpt', 'scenes', 'featured', 'order', 'updatedBy', 'updatedAt']) &&
+        data.tag is string && data.tag.size() <= 60 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.duration is string && data.duration.size() <= 20 &&
+        data.client is string && data.client.size() <= 100 &&
+        data.excerpt is string && data.excerpt.size() <= 400 &&
+        data.scenes is list && data.scenes.size() <= 12 &&
+        (data.scenes.size() == 0 || data.scenes[0] is map) &&
+        data.featured is bool &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        isValidMeta(data);
+    }
+
+    function isValidPortfolioVideo(data) {
+      return data.keys().hasAll([
+          'section', 'title', 'subtitle', 'role', 'category', 'ratio',
+          'duration', 'durationSec', 'image', 'imageAlt', 'videoUrl',
+          'badgeText', 'description', 'order', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'section', 'title', 'subtitle', 'role', 'category', 'ratio',
+          'duration', 'durationSec', 'image', 'imageAlt', 'videoUrl',
+          'badgeText', 'description', 'order', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.section in ['commercial', 'explainer', 'documentary'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.subtitle is string && data.subtitle.size() <= 160 &&
+        data.role is string && data.role.size() <= 200 &&
+        data.category is string && data.category.size() <= 60 &&
+        data.ratio in ['9:16', '16:9'] &&
+        data.duration is string && data.duration.size() <= 20 &&
+        data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 7200 &&
+        isSafeUrl(data.image, 600) &&
+        data.imageAlt is string && data.imageAlt.size() <= 200 &&
+        isSafeUrl(data.videoUrl, 600) &&
+        data.badgeText is string && data.badgeText.size() <= 60 &&
+        data.description is string && data.description.size() <= 600 &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        isValidMeta(data);
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll(['title', 'type', 'location', 'image', 'imageAlt', 'note', 'order', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'type', 'location', 'image', 'imageAlt', 'note', 'order', 'updatedBy', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.type in ['photo', 'video'] &&
+        data.location is string && data.location.size() <= 100 &&
+        isSafeUrl(data.image, 600) &&
+        data.imageAlt is string && data.imageAlt.size() <= 200 &&
+        data.note is string && data.note.size() <= 320 &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        isValidMeta(data);
+    }
+
+    function isValidServiceItem(data) {
+      return data.keys().hasAll(['title', 'desc', 'icon', 'featured', 'order', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'desc', 'icon', 'featured', 'order', 'updatedBy', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.desc is string && data.desc.size() <= 240 &&
+        data.icon in ['clapper', 'sparkles', 'film', 'smartphone', 'scissors', 'video'] &&
+        data.featured is bool &&
+        data.order is number && data.order >= 0 && data.order <= 1000 &&
+        isValidMeta(data);
+    }
+
+    // Site configuration docs (public read, admin write)
+    match /siteConfig/profile {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() && isValidSiteProfile(incoming());
+      allow update: if isAdmin() && isValidSiteProfile(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'subtitle', 'tagline', 'statusBadge',
+          'heroLine1', 'heroLine2', 'heroHighlight', 'heroRoleLine', 'heroDescription',
+          'avatarUrl', 'email', 'phoneDisplay', 'whatsappNumber', 'location',
+          'socialYoutube', 'socialLinkedin', 'socialFacebook', 'socialPinterest',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /siteConfig/metrics {
+      allow get: if true;
+      allow list: if false;
+      allow create: if isAdmin() && isValidSiteMetrics(incoming());
+      allow update: if isAdmin() && isValidSiteMetrics(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'viewsValue', 'viewsLabel', 'commercialsValue', 'commercialsLabel',
+          'mediaValue', 'mediaLabel', 'docsValue', 'docsLabel',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Editable CMS collections (public read, admin write)
+    match /processCards/{cardId} {
+      allow get: if isValidId(cardId);
+      allow list: if true;
+      allow create: if isValidId(cardId) && isAdmin() && isValidProcessCard(incoming());
+      allow update: if isValidId(cardId) && isAdmin() && isValidProcessCard(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'number', 'title', 'quote', 'bullets', 'badge',
+          'targetId', 'icon', 'bgImage', 'featured', 'order',
+          'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(cardId) && isAdmin();
+    }
+
+    match /organizations/{orgId} {
+      allow get: if isValidId(orgId);
+      allow list: if true;
+      allow create: if isValidId(orgId) && isAdmin() && isValidOrganization(incoming());
+      allow update: if isValidId(orgId) && isAdmin() && isValidOrganization(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'sublabel', 'monogram', 'logoUrl', 'order', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidId(orgId) && isAdmin();
+    }
+
+    match /scripts/{scriptId} {
+      allow get: if isValidId(scriptId);
+      allow list: if true;
+      allow create: if isValidId(scriptId) && isAdmin() && isValidScript(incoming());
+      allow update: if isValidId(scriptId) && isAdmin() && isValidScript(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['tag', 'title', 'duration', 'client', 'excerpt', 'scenes', 'featured', 'order', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidId(scriptId) && isAdmin();
+    }
+
+    match /portfolioVideos/{videoId} {
+      allow get: if isValidId(videoId);
+      allow list: if true;
+      allow create: if isValidId(videoId) && isAdmin() && isValidPortfolioVideo(incoming());
+      allow update: if isValidId(videoId) && isAdmin() && isValidPortfolioVideo(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'section', 'title', 'subtitle', 'role', 'category', 'ratio',
+          'duration', 'durationSec', 'image', 'imageAlt', 'videoUrl',
+          'badgeText', 'description', 'order', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(videoId) && isAdmin();
+    }
+
+    match /galleryItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming());
+      allow update: if isValidId(itemId) && isAdmin() && isValidGalleryItem(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'location', 'image', 'imageAlt', 'note', 'order', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow create: if isValidId(serviceId) && isAdmin() && isValidServiceItem(incoming());
+      allow update: if isValidId(serviceId) && isAdmin() && isValidServiceItem(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'desc', 'icon', 'featured', 'order', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidId(serviceId) && isAdmin();
+    }
+
+    // Admin UID registry (strictly isolated, never self-writable)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+  }
+}
