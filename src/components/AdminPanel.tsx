@@ -12,6 +12,7 @@ import {
 import {
   CheckCircle2,
   Database,
+  FileText,
   Lock,
   LogOut,
   Plus,
@@ -247,6 +248,18 @@ export function AdminPanel({ isOpen, onClose, data, onDataChange }: AdminPanelPr
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            {isVerifiedAdmin && (
+              <a
+                href="/rokon-cinecut-guide.pdf"
+                download="Rokon-CineCut-Owner-Guide.pdf"
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#6EE7B7]/40 bg-[#0D7A5F]/60 px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0D7A5F] transition-colors"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#A7F3D0]" />
+                Guide PDF
+              </a>
+            )}
             {user && (
               <button
                 type="button"
